@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Samurai Style</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --card2:#0f1630;
+      --text:#e9ecff;
+      --muted:#aeb6e6;
+      --line:#24305f;
+      --btn:#2a3cff;
+      --btn2:#19224a;
+      --good:#28d17c;
+      --bad:#ff5c7a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(900px 600px at 20% 10%, #1b2a6b 0%, transparent 60%),
+                  radial-gradient(900px 600px at 80% 90%, #3a155f 0%, transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{width:min(980px,100%);display:grid;gap:16px;}
+    .header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;}
+    h1{margin:0;font-size:22px;}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:13px;}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    @media(max-width:860px){.grid{grid-template-columns:1fr}}
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      overflow:hidden;
+    }
+    .top{
+      padding:14px;
+      display:flex;
+      justify-content:space-between;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.10);
+    }
+    .title{font-weight:650;font-size:14px;}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;}
+    button{
+      border:1px solid rgba(255,255,255,.12);
+      background:var(--btn2);
+      color:var(--text);
+      padding:9px 11px;
+      border-radius:10px;
+      font-weight:650;
+      font-size:13px;
+      cursor:pointer;
+    }
+    button.primary{
+      background:linear-gradient(180deg,#2a3cff,#1e2cd2);
+    }
+    textarea{
+      width:100%;
+      min-height:230px;
+      padding:14px;
+      background:rgba(0,0,0,.18);
+      border:0;
+      color:var(--text);
+      font-size:15px;
+      resize:vertical;
+      outline:none;
+    }
+    .meta{
+      padding:10px 14px;
+      display:flex;
+      justify-content:space-between;
+      font-size:12px;
+      color:var(--muted);
+      border-top:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.10);
+    }
+    .status{display:flex;align-items:center;gap:10px}
+    .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);}
+    .dot.good{background:rgba(40,209,124,.85);}
+    .small{
+      padding:14px;
+      font-size:12px;
+      border:1px dashed rgba(255,255,255,.16);
+      border-radius:16px;
+      background:rgba(0,0,0,.14);
+      color:var(--muted);
+    }
+    .map{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:8px;
+      margin-top:10px;
+    }
+    .chip{
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.06);
+      display:flex;
+      justify-content:space-between;
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <h1>Encoder / Decoder (Samurai Style)</h1>
+      <p class="sub">Type text → Encode, or symbols → Decode.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="top">
+        <div class="title">Input</div>
+        <div class="actions">
+          <button id="btnEncode" class="primary">Encode →</button>
+          <button id="btnDecode">Decode →</button>
+          <button id="btnClearIn">Clear</button>
+        </div>
+      </div>
+      <textarea id="input"></textarea>
+      <div class="meta">
+        <div class="status"><div id="inDot" class="dot"></div><div id="inInfo">0 chars</div></div>
+        <button id="btnSwap">Swap ⇄</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <div class="title">Output</div>
+        <div class="actions">
+          <button id="btnCopy" class="primary">Copy</button>
+          <button id="btnClearOut">Clear</button>
+        </div>
+      </div>
+      <textarea id="output" readonly></textarea>
+      <div class="meta">
+        <div class="status"><div id="outDot" class="dot"></div><div id="outInfo">0 chars</div></div>
+        <div id="hint">Ready</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="small">
+    <b>Your alphabet map</b>
+    <div class="map" id="mapGrid"></div>
+  </div>
+
+</div>
+
+<script>
+/* ===== ONLY LANGUAGE CHANGED ===== */
+const encodeMap = {
+A:"╱╲", B:"╢", C:"⊂", D:"◁", E:"Ξ", F:"┫", G:"Ͼ",
+H:"╪", I:"│", J:"⌞", K:"⋉", L:"└", M:"爪", N:"⩀",
+O:"◯", P:"ρ", Q:"θ", R:"Я", S:"丂", T:"┬", U:"∪",
+V:"∨", W:"山", X:"✕", Y:"¥", Z:"乙"
+};
+
+/* decode supports multi-character symbols (like A = ╱╲) */
+const decodeEntries = Object.entries(encodeMap)
+  .map(([k,v]) => [v,k])
+  .sort((a,b)=>b[0].length-a[0].length);
+
+function encodeText(t){
+  return [...t].map(c=>encodeMap[c.toUpperCase()]||c).join("");
+}
+
+function decodeText(text){
+  let out="", i=0;
+  while(i<text.length){
+    let matched=false;
+    for(const [sym,letter] of decodeEntries){
+      if(text.slice(i,i+sym.length)===sym){
+        out+=letter;
+        i+=sym.length;
+        matched=true;
+        break;
+      }
+    }
+    if(!matched){
+      out+=text[i];
+      i++;
+    }
+  }
+  return out;
+}
+
+const elIn=input, elOut=output;
+const inInfo=document.getElementById("inInfo");
+const outInfo=document.getElementById("outInfo");
+const inDot=document.getElementById("inDot");
+const outDot=document.getElementById("outDot");
+const hint=document.getElementById("hint");
+
+function update(){
+  inInfo.textContent=elIn.value.length+" chars";
+  outInfo.textContent=elOut.value.length+" chars";
+  inDot.className="dot"+(elIn.value?" good":"");
+  outDot.className="dot"+(elOut.value?" good":"");
+}
+
+btnEncode.onclick=()=>{elOut.value=encodeText(elIn.value);update();hint.textContent="Encoded ✅";}
+btnDecode.onclick=()=>{elOut.value=decodeText(elIn.value);update();hint.textContent="Decoded ✅";}
+btnCopy.onclick=()=>navigator.clipboard.writeText(elOut.value);
+btnClearIn.onclick=()=>{elIn.value="";update();}
+btnClearOut.onclick=()=>{elOut.value="";update();}
+btnSwap.onclick=()=>{[elIn.value,elOut.value]=[elOut.value,elIn.value];update();}
+elIn.oninput=update;
+
+const mapGrid=document.getElementById("mapGrid");
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(L=>{
+  const c=document.createElement("div");
+  c.className="chip";
+  c.innerHTML=`<b>${L}</b><span>${encodeMap[L]}</span>`;
+  mapGrid.appendChild(c);
+});
+
+update();
+</script>
+
+</body>
+</html>
